@@ -217,11 +217,10 @@
 
     <script>
       (() => {
-        const LEVEL_TWO_RELEASED = false;
+        const LEVEL_TWO_RELEASED = true;
         if (!LEVEL_TWO_RELEASED) { window.location.replace('index.html#levels'); return; }
 
         const PRESAVE_URL = '';
-        const LEVEL_ONE_KEY = 'cutscene-level-one';
         const LEVEL_TWO_KEY = 'cutscene-level-two';
         const COLS = 15;
         const ROWS = 13;
@@ -299,13 +298,6 @@
         let rainGain;
         let rainSource;
         let audioPrimed = false;
-
-        try {
-          if (localStorage.getItem(LEVEL_ONE_KEY) !== 'complete') {
-            window.location.replace('index.html#levels');
-            return;
-          }
-        } catch (_) {}
 
         function tileX(col) { return OFFSET_X + col * TILE; }
         function tileY(row) { return OFFSET_Y + row * TILE; }
