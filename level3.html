@@ -193,13 +193,8 @@
 
     <script>
       (() => {
-        const LEVEL_THREE_RELEASED = false;
+        const LEVEL_THREE_RELEASED = true;
         if (!LEVEL_THREE_RELEASED) { window.location.replace('index.html#levels'); return; }
-
-        const unlocked = (() => {
-          try { return localStorage.getItem('cutscene-level-two') === 'complete'; } catch (_) { return false; }
-        })();
-        if (!unlocked) { window.location.replace('index.html#levels'); return; }
 
         const stage = document.getElementById('stage');
         const canvas = document.getElementById('concertCanvas');
