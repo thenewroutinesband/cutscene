@@ -76,7 +76,6 @@
       .level-card.locked { opacity: .62; cursor: not-allowed; filter: grayscale(.26); }
       .level-card.locked em { color: #d291ae; }
       .level-card.complete { border-color: var(--teal); }
-      .level-note { grid-column: 1 / -1; margin: 7px 3px 1px; color: #d2a3be; font-size: 10px; line-height: 1.45; text-align: center; }
 
       .level-screen { z-index: 20; display: grid; place-items: start center; background: #16021e; }
       .stage {
@@ -197,8 +196,7 @@
             </button>
             <button class="level-card locked" id="playLevelTwo" type="button" disabled><span>02</span><b>THE FIELD</b><em id="levelTwoState">LOCKED</em></button>
             <button class="level-card locked" id="playLevelThree" type="button" disabled><span>03</span><b>THE MOSH PIT</b><em id="levelThreeState">LOCKED</em></button>
-            <button class="level-card locked" type="button" disabled><span>04</span><b>THIS SUCKER IS NUCLEAR!</b><em>LOCKED</em></button>
-            <p class="level-note">MORE LEVELS COMING SOON.</p>
+            <button class="level-card" id="playLevelFour" type="button"><span>04</span><b>THIS SUCKER IS NUCLEAR!</b><em id="levelFourState">PLAY</em></button>
           </div>
         </div>
       </section>
@@ -264,6 +262,8 @@
         const levelTwoState = document.getElementById('levelTwoState');
         const playLevelThree = document.getElementById('playLevelThree');
         const levelThreeState = document.getElementById('levelThreeState');
+        const playLevelFour = document.getElementById('playLevelFour');
+        const levelFourState = document.getElementById('levelFourState');
         const levelScreen = document.getElementById('levelScreen');
         const fox = document.getElementById('fox');
         const bin = document.getElementById('bin');
@@ -298,6 +298,7 @@
         let completed = false;
         let levelTwoCompleted = false;
         let levelThreeCompleted = false;
+        let levelFourCompleted = false;
         let audioCtx;
         let masterGain;
         let rainSource;
@@ -317,6 +318,7 @@
           completed = localStorage.getItem('cutscene-level-one') === 'complete';
           levelTwoCompleted = localStorage.getItem('cutscene-level-two') === 'complete';
           levelThreeCompleted = localStorage.getItem('cutscene-level-three') === 'complete';
+          levelFourCompleted = localStorage.getItem('cutscene-level-four') === 'complete';
         } catch (_) {}
 
         function focusSoon(element) { window.setTimeout(() => element.focus(), 60); }
@@ -332,6 +334,8 @@
           playLevelThree.classList.toggle('locked', !LEVEL_THREE_RELEASED);
           playLevelThree.classList.toggle('complete', LEVEL_THREE_RELEASED && levelThreeCompleted);
           levelThreeState.textContent = LEVEL_THREE_RELEASED ? (levelThreeCompleted ? 'COMPLETE / REPLAY' : 'PLAY') : 'LOCKED';
+          playLevelFour.classList.toggle('complete', levelFourCompleted);
+          levelFourState.textContent = levelFourCompleted ? 'COMPLETE / REPLAY' : 'PLAY';
         }
 
         function showOpening() {
@@ -691,6 +695,7 @@
         playLevelOne.addEventListener('click', startLevelOne);
         playLevelTwo.addEventListener('click', () => { if (LEVEL_TWO_RELEASED) window.location.assign('level2.html'); });
         playLevelThree.addEventListener('click', () => { if (LEVEL_THREE_RELEASED) window.location.assign('level3.html'); });
+        playLevelFour.addEventListener('click', () => window.location.assign('level4.html'));
         start.addEventListener('click', startGame);
         action.addEventListener('click', scavenge);
         returnLevels.addEventListener('click', returnToLevels);

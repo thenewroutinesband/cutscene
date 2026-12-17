@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#16021e" />
+    <meta name="description" content="Cut Scene — Level 4: This Sucker Is Nuclear!" />
+    <title>Cut Scene — Level 4: This Sucker Is Nuclear!</title>
+    <style>
+      :root { --ink:#16021e; --panel:#260630; --panel-bright:#3c0c47; --cream:#ffe5b8; --amber:#ffad18; --teal:#00aaa0; --pink:#b23e7c; --violet:#b870ff; --coral:#ff716b; }
+      * { box-sizing:border-box; }
+      html, body { min-height:100%; margin:0; background:var(--ink); color:var(--cream); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      button { font:inherit; }
+      .game-shell { min-height:100svh; display:grid; place-items:center; overflow:hidden; background:radial-gradient(circle at 50% 35%, #351044, var(--ink) 69%); }
+      .level-screen { position:relative; width:min(100vw, 177.777dvh); max-width:1680px; aspect-ratio:16 / 9; overflow:hidden; background:#21052c; box-shadow:0 0 0 1px rgba(255,173,24,.15), 0 30px 80px rgba(0,0,0,.5); }
+      .scene { position:absolute; inset:0; overflow:hidden; isolation:isolate; background:#23052e; }
+      .room-art { position:absolute; inset:0; background:#23052e url("level4-control-room.png") center / 100% 100% no-repeat; image-rendering:pixelated; }
+      .scene::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg, rgba(5,1,18,.03), rgba(11,1,18,.17)), repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,225,184,.022) 3px 4px); mix-blend-mode:screen; }
+      .window-rain { position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; clip-path:polygon(8.4% 7.5%, 66.2% 7.5%, 70.5% 50.5%, 6.2% 50.5%); opacity:.7; mix-blend-mode:screen; }
+      .window-rain::before, .window-rain::after { content:""; position:absolute; inset:-36% -26%; background:repeating-linear-gradient(105deg, transparent 0 10px, rgba(202,219,255,.42) 10px 12px, transparent 12px 25px); background-size:58px 142px; animation:nuclear-rain 1.06s linear infinite; }
+      .window-rain::after { opacity:.52; background-size:37px 105px; animation-duration:.72s; animation-delay:-.34s; filter:blur(.2px); }
+      @keyframes nuclear-rain { from { transform:translate3d(0,-12%,0); } to { transform:translate3d(-6%,12%,0); } }
+      .accessible-scene { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
+
+      .crt { position:absolute; z-index:5; left:73.4%; top:20.7%; width:16.45%; height:15.2%; display:grid; place-items:center; padding:1.25% 1.1%; overflow:hidden; text-align:center; color:var(--amber); background:radial-gradient(ellipse at 50% 20%, #402217 0%, #1b0a20 60%, #0f0517 100%); border:2px solid #3a1a36; border-radius:6%; box-shadow:inset 0 0 0 2px rgba(245,107,28,.14), inset 0 0 23px rgba(0,0,0,.86), 0 0 10px rgba(255,173,24,.08); text-shadow:1px 1px 0 #6d2816, 0 0 7px rgba(255,173,24,.46); }
+      .crt::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,225,184,.055) 3px 4px); opacity:.6; }
+      .crt-copy { position:relative; z-index:1; display:grid; gap:5%; width:100%; line-height:1.12; letter-spacing:.035em; }
+      .crt-title { font-size:clamp(7px, .92vw, 15px); font-weight:800; }
+      .crt-round { color:#ffd670; font-size:clamp(6px, .78vw, 12px); }
+      .crt-command { min-height:1.2em; color:var(--cream); font-size:clamp(6px, .74vw, 11px); }
+
+      .board { position:absolute; z-index:6; left:32.15%; top:53.9%; width:30.55%; height:35.5%; display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(4, 1fr); gap:2.7%; padding:2.45%; background:linear-gradient(135deg, rgba(8,2,15,.94), rgba(36,6,42,.9)); border:clamp(2px,.35vw,6px) solid #1a0624; box-shadow:inset 0 0 0 clamp(1px,.13vw,3px) rgba(207,77,152,.24), 0 5px 0 rgba(10,1,16,.63), 0 0 28px rgba(161,40,114,.13); transform:perspective(900px) rotateX(1.4deg); transform-origin:center bottom; }
+      .board::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(90deg, transparent 0 5px, rgba(255,225,184,.017) 5px 6px); }
+      .tile { position:relative; z-index:1; min-width:0; min-height:0; border:clamp(1px,.17vw,3px) solid #13031d; background:linear-gradient(135deg, #34103f, #21072d); box-shadow:inset 0 0 0 clamp(1px,.12vw,2px) rgba(121,41,101,.42), inset 0 -8px 13px rgba(0,0,0,.19), 0 2px 0 #11021a; cursor:pointer; touch-action:manipulation; transition:filter .12s, transform .12s, background .12s, box-shadow .12s; }
+      .tile::before { content:""; position:absolute; inset:0; opacity:.17; pointer-events:none; background:repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,225,184,.22) 3px 4px); mix-blend-mode:screen; }
+      .tile:hover:not(:disabled) { filter:brightness(1.25); }
+      .tile:active:not(:disabled), .tile.tapped { transform:translate(1px, 2px); filter:brightness(1.8); }
+      .tile.active { border-color:rgba(255,245,202,.88); background:var(--tile-color); box-shadow:inset 0 0 0 clamp(1px,.12vw,3px) rgba(255,247,212,.54), 0 0 12px var(--tile-color), 0 0 26px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 2px 0 #11021a; filter:brightness(1.28); }
+      .tile:focus-visible, .level-return:focus-visible, .restart-button:focus-visible, .demo-button:focus-visible { outline:3px solid var(--cream); outline-offset:3px; }
+      .tile[disabled] { cursor:default; }
+
+      .level-return { position:absolute; z-index:8; left:max(18px, env(safe-area-inset-left)); bottom:max(18px, env(safe-area-inset-bottom)); min-width:126px; min-height:43px; padding:7px 11px; color:var(--cream); background:rgba(34,5,42,.94); border:3px solid #7b215c; box-shadow:4px 4px 0 #120118; cursor:pointer; font-size:10px; line-height:1.05; text-shadow:1px 1px 0 #611447; }
+      .level-return strong { display:block; margin-bottom:3px; color:var(--teal); font-size:11px; }
+      .level-return:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #120118; }
+      .progress-label { position:absolute; z-index:7; left:max(18px, env(safe-area-inset-left)); top:max(18px, env(safe-area-inset-top)); padding:7px 9px; color:var(--cream); background:rgba(35,5,44,.84); border:2px solid #7b215c; box-shadow:3px 3px 0 #13021a; font-size:10px; text-shadow:1px 1px 0 #611447; }
+      .progress-label b { color:var(--teal); }
+
+      .message-screen { position:absolute; z-index:20; inset:0; display:grid; place-items:center; padding:24px; background:rgba(16,2,25,.68); }
+      .message-screen[hidden] { display:none; }
+      .message-card { width:min(92vw, 520px); padding:24px; text-align:center; background:rgba(38,6,48,.97); border:5px solid var(--amber); box-shadow:9px 9px 0 #120118, 0 0 40px rgba(161,40,114,.22); }
+      .message-kicker { margin:0 0 14px; color:var(--teal); font-size:10px; letter-spacing:.14em; }
+      .message-card h1 { margin:0 0 15px; color:var(--amber); font-size:clamp(26px,5vw,46px); line-height:.95; text-shadow:4px 4px 0 #69184e; }
+      .message-card p { margin:0 0 19px; color:var(--cream); font-size:clamp(12px,2.3vw,15px); line-height:1.62; }
+      .restart-button, .demo-button { min-width:154px; min-height:49px; padding:10px 14px; color:#28052d; background:var(--amber); border:5px solid #c66317; box-shadow:5px 5px 0 #14021a; cursor:pointer; font-weight:800; font-size:11px; line-height:1.25; }
+      .restart-button:active, .demo-button:active { transform:translate(2px,2px); box-shadow:3px 3px 0 #14021a; }
+      .completion-actions { display:grid; justify-items:center; gap:14px; }
+      .demo-button { display:block; text-align:center; text-decoration:none; }
+
+      @media (max-height:600px) and (min-width:701px) { .level-return { min-height:36px; padding:5px 8px; } .progress-label { padding:5px 7px; } }
+      @media (max-width:700px), (max-width:1024px) and (orientation:portrait), (max-height:540px) and (pointer:coarse) {
+        .game-shell { align-items:start; }
+        .level-screen { width:100%; max-width:none; min-height:100svh; aspect-ratio:auto; overflow:visible; box-shadow:none; }
+        .scene {
+          position:relative; inset:auto; display:grid; grid-template-columns:minmax(0, 1fr); gap:10px;
+          width:100%; max-width:min(510px, 68svh); margin-inline:auto; background:none; overflow:visible;
+          padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+            max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        }
+        .scene::after { display:none; }
+        .room-art { position:relative; inset:auto; aspect-ratio:16 / 9; overflow:hidden; isolation:isolate; }
+        .room-art::before {
+          content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+          clip-path:polygon(74.6% 22%, 89.5% 18.2%, 89.7% 33.7%, 75% 37.6%);
+          background:linear-gradient(#2f1630, #180c23);
+        }
+        .room-art::after {
+          content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+          background:linear-gradient(180deg, transparent 49%, rgba(31,5,42,.7) 73%, #21052c 100%);
+        }
+        .progress-label { left:8px; top:8px; padding:5px 7px; font-size:12px; }
+        .progress-label br, .progress-label span { display:none; }
+        .crt { position:relative; inset:auto; width:100%; height:auto; padding:9px 10px; border-radius:4px; }
+        .crt-copy { gap:3px; }
+        .crt-title, .crt-command { font-size:14px; }
+        .crt-round { font-size:13px; }
+        .board {
+          position:relative; inset:auto; width:100%; height:auto;
+          grid-template-rows:repeat(4, clamp(44px, 7.5svh, 58px)); gap:6px; padding:8px; transform:none;
+        }
+        .level-return { position:relative; inset:auto; justify-self:center; min-height:44px; margin-top:2px; font-size:11px; }
+        .level-return strong { display:inline; margin:0 .35em 0 0; }
+        .message-screen {
+          position:fixed; display:flex; overflow:auto; overscroll-behavior:contain;
+          padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+            max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        }
+        .message-card { flex:none; width:min(100%, 440px); margin:auto; padding:18px; }
+        .message-card p { font-size:14px; }
+      }
+      @media (min-width:540px) and (max-width:700px) and (max-height:540px), (min-width:540px) and (max-height:540px) and (pointer:coarse) {
+        .scene { grid-template-columns:repeat(2, minmax(0, 1fr)); max-width:800px; align-items:start; }
+        .room-art { grid-area:1 / 1 / span 2; }
+        .crt { grid-area:1 / 2; }
+        .board { grid-area:2 / 2 / span 2; }
+        .level-return { grid-area:3 / 1; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration:.001ms !important; animation-duration:.001ms !important; } }
+    </style>
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Cut Scene Level 4: This Sucker Is Nuclear!">
+      <section class="level-screen" aria-label="Nuclear plant control room pattern game">
+        <div class="scene" id="scene">
+          <p class="accessible-scene">A rain-soaked nuclear plant control room. Animated rain runs down the large window, while a four-by-four board of lights sits on the console below the instruction CRT.</p>
+          <div class="room-art">
+            <div class="window-rain" aria-hidden="true"></div>
+            <div class="progress-label"><b>LEVEL 04</b><br /><span>THIS SUCKER IS NUCLEAR!</span></div>
+          </div>
+          <section class="crt" aria-live="assertive" aria-atomic="true" aria-label="Control room CRT instructions">
+            <div class="crt-copy">
+              <strong class="crt-title" id="crtTitle">THIS SUCKER IS NUCLEAR!</strong>
+              <span class="crt-round" id="crtRound">ROUND 1 / 3</span>
+              <span class="crt-command" id="crtCommand">MEMORISE THE CODES</span>
+            </div>
+          </section>
+          <div class="board" id="board" aria-label="Four by four sequence board"></div>
+          <button class="level-return" id="returnLevels" type="button" aria-label="Return to the level selection"><strong>LEVEL</strong>RETURN</button>
+        </div>
+
+        <section class="message-screen" id="introScreen" aria-labelledby="introTitle">
+          <div class="message-card">
+            <p class="message-kicker">CONTROL ROOM // START</p>
+            <h1 id="introTitle">MEMORISE AND<br />RE-ENTER THE<br />NUCLEAR CODES</h1>
+            <p>Watch four flashing tiles, then re-enter the same code in order.</p>
+            <button class="restart-button" id="startLevel" type="button">START SEQUENCE</button>
+          </div>
+        </section>
+
+        <section class="message-screen" id="failureScreen" aria-live="assertive" hidden>
+          <div class="message-card">
+            <p class="message-kicker">CONTROL ROOM // RETRY</p>
+            <h1>TRY AGAIN</h1>
+            <p>If we blow it then there's not another time around!</p>
+            <button class="restart-button" id="restartRound" type="button">REPEAT ROUND</button>
+          </div>
+        </section>
+
+        <section class="message-screen" id="completionScreen" aria-live="assertive" hidden>
+          <div class="message-card">
+            <p class="message-kicker">CONTROL ROOM // STABLE</p>
+            <h1>LEVEL COMPLETE</h1>
+            <p>I think this sucker is nuclear!<br />Listen to the Cutscene demo here.</p>
+            <div class="completion-actions">
+              <a class="demo-button" id="demoLink" href="https://on.soundcloud.com/FsTFpSz1RQmf257PcQ">LISTEN TO THE<br />CUTSCENE DEMO</a>
+              <button class="restart-button" id="completionReturn" type="button">LEVEL RETURN</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const LEVEL_FOUR_RELEASED = true;
+        const RETURN_URL = 'index.html#levels';
+
+        if (!LEVEL_FOUR_RELEASED) { window.location.replace(RETURN_URL); return; }
+
+        const sequences = [
+          [1, 6, 10, 4],
+          [12, 3, 8, 14],
+          [7, 0, 11, 13]
+        ];
+        const tones = ['#7a54bc', '#00a99d', '#ffb11d', '#f56e68'];
+        const board = document.getElementById('board');
+        const crtTitle = document.getElementById('crtTitle');
+        const crtRound = document.getElementById('crtRound');
+        const crtCommand = document.getElementById('crtCommand');
+        const introScreen = document.getElementById('introScreen');
+        const failureScreen = document.getElementById('failureScreen');
+        const completionScreen = document.getElementById('completionScreen');
+        const startLevel = document.getElementById('startLevel');
+        const restartRound = document.getElementById('restartRound');
+        const returnLevels = document.getElementById('returnLevels');
+        const completionReturn = document.getElementById('completionReturn');
+        const demoLink = document.getElementById('demoLink');
+        const tiles = [];
+        let phase = 'intro';
+        let roundIndex = 0;
+        let playerIndex = 0;
+        let runToken = 0;
+        let timerIds = [];
+
+        for (let index = 0; index < 16; index += 1) {
+          const row = Math.floor(index / 4) + 1;
+          const column = index % 4 + 1;
+          const tile = document.createElement('button');
+          tile.className = 'tile';
+          tile.type = 'button';
+          tile.dataset.tileId = String(index);
+          tile.style.setProperty('--tile-color', tones[index % tones.length]);
+          tile.setAttribute('aria-label', `Control tile row ${row}, column ${column}`);
+          tile.addEventListener('click', () => handleTilePress(index));
+          board.append(tile);
+          tiles.push(tile);
+        }
+
+        function setCrt(command, title = 'THIS SUCKER IS NUCLEAR!') {
+          crtTitle.textContent = title;
+          crtRound.textContent = `ROUND ${roundIndex + 1} / ${sequences.length}`;
+          crtCommand.textContent = command;
+        }
+
+        function clearTimers() {
+          timerIds.forEach(timerId => window.clearTimeout(timerId));
+          timerIds = [];
+          tiles.forEach(tile => tile.classList.remove('active', 'tapped'));
+        }
+
+        function schedule(callback, delay, token = runToken) {
+          const timerId = window.setTimeout(() => {
+            timerIds = timerIds.filter(id => id !== timerId);
+            if (token === runToken) callback();
+          }, delay);
+          timerIds.push(timerId);
+          return timerId;
+        }
+
+        function flashTile(index, className = 'active', duration = 350, token = runToken) {
+          const tile = tiles[index];
+          tile.classList.add(className);
+          schedule(() => tile.classList.remove(className), duration, token);
+        }
+
+        function playSequence(step = 0, token = runToken) {
+          if (token !== runToken || phase !== 'playback') return;
+          const sequence = sequences[roundIndex];
+          if (step >= sequence.length) {
+            phase = 'input';
+            playerIndex = 0;
+            setCrt('REPEAT THE PATTERN');
+            return;
+          }
+          flashTile(sequence[step], 'active', 350, token);
+          schedule(() => playSequence(step + 1, token), 550, token);
+        }
+
+        function startRound() {
+          clearTimers();
+          runToken += 1;
+          const token = runToken;
+          phase = 'playback';
+          playerIndex = 0;
+          introScreen.hidden = true;
+          failureScreen.hidden = true;
+          setCrt('WATCH THE LIGHTS');
+          schedule(() => playSequence(0, token), 800, token);
+        }
+
+        function handleTilePress(index) {
+          if (phase !== 'input') return;
+          flashTile(index, 'tapped', 160);
+          const expected = sequences[roundIndex][playerIndex];
+          if (index !== expected) {
+            clearTimers();
+            phase = 'retry';
+            setCrt('TRY AGAIN');
+            failureScreen.hidden = false;
+            window.setTimeout(() => restartRound.focus(), 40);
+            return;
+          }
+          playerIndex += 1;
+          if (playerIndex !== sequences[roundIndex].length) return;
+          phase = 'transition';
+          setCrt('ROUND CLEAR');
+          if (roundIndex === sequences.length - 1) {
+            schedule(completeLevel, 780);
+            return;
+          }
+          roundIndex += 1;
+          schedule(startRound, 780);
+        }
+
+        function completeLevel() {
+          clearTimers();
+          phase = 'complete';
+          setCrt('SYSTEM STABLE', 'LEVEL COMPLETE');
+          try { localStorage.setItem('cutscene-level-four', 'complete'); } catch (_) {}
+          completionScreen.hidden = false;
+          window.setTimeout(() => demoLink.focus(), 40);
+        }
+
+        function returnToLevels() {
+          clearTimers();
+          phase = 'leaving';
+          window.location.assign(RETURN_URL);
+        }
+
+        startLevel.addEventListener('click', startRound);
+        restartRound.addEventListener('click', startRound);
+        returnLevels.addEventListener('click', returnToLevels);
+        completionReturn.addEventListener('click', returnToLevels);
+        demoLink.addEventListener('click', () => {
+          try { localStorage.setItem('cutscene-level-four-demo-opened', 'true'); } catch (_) {}
+        });
+        window.addEventListener('pagehide', clearTimers);
+        window.setTimeout(() => startLevel.focus(), 40);
+      })();
+    </script>
+  </body>
+</html>
